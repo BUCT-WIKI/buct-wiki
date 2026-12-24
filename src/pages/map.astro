@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import CampusMap from '../components/map/CampusMap.vue';
+import { getDocUrl } from '../utils/tags';
+import { relatedPlaces } from '../data/map/places.mjs';
+import logo from '../assets/snc-symbol.svg';
+const docs = await getCollection('docs', d => !d.data.draft && relatedPlaces(d.id).length > 0);
+const articles = Object.fromEntries(docs.map(d => [d.id.slice(8),{title:d.data.title,url:getDocUrl(d)}]));
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <title>昌平校区地图 · BUCT Wiki</title>
+    <link rel="icon" href={logo.src}/>
+    <meta name="description" content="查看北京化工大学昌平校区校园地图，搜索一教、二教教室和楼层设施。"/>
+  </head>
+  <body>
+    <CampusMap client:only="vue" articles={articles}>
+      <p slot="fallback">正在打开校园地图… <a href="/maps/changping.jpg">查看校园原图</a></p>
+    </CampusMap>
+  </body>
+</html>

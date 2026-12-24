@@ -63,6 +63,7 @@ const { standalone = false } = Astro.props;
 	const submitButton = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 	const feedbackPage = document.querySelector<HTMLParagraphElement>('#feedback-page');
 	let feedbackPath = window.location.pathname;
+	let mapContext = '';
 
 	if (feedbackPage) {
 		feedbackPath = '/';
@@ -75,6 +76,15 @@ const { standalone = false } = Astro.props;
 				if (url.origin === window.location.origin) {
 					feedbackPath = url.pathname;
 					label = decodedPath === '/' ? '首页' : decodedPath;
+					if (decodedPath === '/map/') {
+						const location = new URLSearchParams(window.location.search).get('location')?.slice(0, 80);
+						const textarea = form?.querySelector('textarea');
+						if (location && textarea) {
+							label = '校园地图 · ' + location;
+							mapContext = '【校园地图 · ' + location + '】\n';
+							textarea.maxLength = 2000 - mapContext.length;
+						}
+					}
 				}
 			} catch {
 				// Keep site-wide feedback when the source URL is invalid.
@@ -99,7 +109,7 @@ const { standalone = false } = Astro.props;
 			const data = await requestD1Function<{ success: boolean }>('/api/feedback', {
 				path: feedbackPath,
 				type: formData.get('type'),
-				content: formData.get('content'),
+				content: mapContext + String(formData.get('content') ?? ''),
 			});
 
 			if (data === null) {
