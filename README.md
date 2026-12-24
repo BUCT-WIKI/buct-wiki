@@ -3,6 +3,37 @@
 ## 简介
 Buct Wiki是一个由北京化工大学（Beijing University of Chemistry Technology）学生网络中心（SNC, Student Network Center）社团成员自主维护的百科网站。
 
+## 昌平校区地图
+
+启动开发服务器后进入 `/map/`。例如 `/map/?campus=changping&room=B301`
+会定位到教室，`/map/?place=cp-teaching-2&floor=3` 会打开二教三层。
+地图只使用静态文件。没有克隆正文时仍可使用地图，相关百科链接会自动隐藏。
+
+- 校园示意图与对照原图位于 `public/maps/`。点位以 799 × 1171 原图左上角为原点，
+  向右、向下为正方向。底图来自正文仓库的《宿舍楼介绍》，标注日期为 2023 年 6 月。
+  位置和道路仅作示意，发布前请核对资料使用许可和校园现状。
+- 在 `src/data/map/places.mjs` 维护地点、别名、文章路径及建筑轮廓。
+  请保留已发布的地点 ID，以免分享链接失效。
+- 室内图来自北化课表 buct-ass 的 `miniprogram/data/floorplans.js`，
+  初始导入版本为 `dfc3832`。只在更新图纸时需要该仓库。使用受信任的本地副本，
+  在 Wiki 根目录运行下列命令，将示例路径替换为实际目录。
+
+```powershell
+node scripts/import-floorplans.mjs ../buct-ass
+node --test tests/map.test.mjs tests/svg-rooms.test.mjs
+pnpm build
+```
+
+更新图纸后同时检查并提交 `src/data/map/floors.json` 和 `public/maps/floors/`。
+楼层以图纸为准。导入器只读取教室名称和编号锚点，直接从最终显示的 SVG 墙线
+提取房间，不读取旧版 PDF 轮廓。测试也可单独运行，无需小程序仓库。
+
+`scripts/svg-rooms.mjs` 将墙线按交点切分，按方向追踪围住编号的最小封闭区域。
+`svg` 代表使用原始闭合边界，`svg-joined` 代表沿墙端延伸最多 1.2 个图纸单位
+或使用经过核对的开口补线。二教二层、三层的补线保存在该文件的 `bridges` 中，
+只影响点击和高亮区域。更换图纸时请同步核对这些坐标，特别是 C阶202 的三个开口。
+如果无法闭合、编号归属异常或同层房间发生面积重叠，导入会在写文件前停止。
+
 # 文档规范
 
 ## MarkDown规范

@@ -1,6 +1,7 @@
 ---
 import { Badge } from '@astrojs/starlight/components';
 import PageViews from "./PageViews.astro";
+import { relatedPlaces } from '../data/map/places.mjs';
 import contributorsByDoc from '../../.output/contributors.json';
 import lastModifiedByDoc from '../../.output/last-modified.json';
 
@@ -89,3 +90,9 @@ const lastModifiedLabel = lastModified && new Date(lastModified).toLocaleDateStr
 }
 
 <PageViews />
+{relatedPlaces(entry.id).length > 0 && (
+	<nav aria-label="相关地点" style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1rem">
+		<a href="/map/">校园地图</a>
+		{relatedPlaces(entry.id).map(p => <a href={'/map/?place='+p.id}>{p.name}</a>)}
+	</nav>
+)}
